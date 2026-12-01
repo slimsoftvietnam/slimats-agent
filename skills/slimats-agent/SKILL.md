@@ -103,8 +103,8 @@ Upload file: `POST profiles/{id}/attachments` với `Content-Type: multipart/for
 | Kiểm tra kết nối | «Test API SlimATS» | `GET health`, `GET meta` |
 | Thêm ứng viên | «Thêm 3 UV vào job #2» | `POST profiles/bulk` |
 | Upload CV / file | «Upload CV cho profile #15» | `POST profiles/{id}/attachments` |
-| Lọc tiềm năng | «Top 10 UV shortlisted job Marketing» | `POST profiles/search` |
-| Đổi trạng thái | «Profile 15 → shortlisted» | `PATCH profiles/{id}` |
+| Lọc tiềm năng | «Top 10 UV tiềm năng job Marketing» | `POST profiles/search` |
+| Đổi trạng thái | «Profile 15 → reviewing» | `PATCH profiles/{id}` |
 | Gửi email | «Gửi email mời PV cho #15» | `POST profiles/{id}/email` |
 | Link bài test | «Tạo link test cho #8» | `POST profiles/{id}/test-invite` |
 | Lên lịch PV | «PV profile 5 ngày 20/7 14h» | `POST interviews` |
@@ -157,3 +157,4 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
 - Nếu user chỉ cần “dùng bằng prompt”, đưa prompt từ [examples.md](examples.md).
 - Nếu user muốn tự động hóa nhiều bước, đề xuất thêm ví dụ `curl`, `fetch`, `Python`, hoặc workflow n8n.
 - Trước email hàng loạt hoặc đổi trạng thái hàng loạt: liệt kê đối tượng và xác nhận với user (xem UC-13).
+- Mã trạng thái: luôn lấy từ `GET meta`, không đoán. Gặp mã không tồn tại, API tự thay bằng trạng thái mặc định (thường là `new`) mà không báo lỗi. Mã cũ `shortlisted` nay là `reviewing`, `interview_scheduled` nay là `interview_invited`. Xem [reference.md](reference.md#mã-trạng-thái).
