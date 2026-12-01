@@ -47,6 +47,7 @@ Copy-Item -Recurse slimats-agent\skills\slimats-agent .cursor\skills\
 | Endpoint | `{BASE_URL}/api/agent.php?path=...` |
 | Auth | `Authorization: Bearer <agent_api_key>` |
 | Key | Admin → Cài đặt → API Agent |
+| Phiên bản | Kiểm tra bằng `GET health` (bản mới nhất 1.3.0) |
 
 **Smoke test:**
 
@@ -61,6 +62,8 @@ curl -s -H "Authorization: Bearer YOUR_API_KEY" \
 GET ?path=health
 GET ?path=meta
 ```
+
+**MCP (SlimATS ≥ 1.3):** máy chủ MCP có sẵn tại `{BASE_URL}/mcp`, đăng nhập OAuth bằng tài khoản admin. Dùng được với Claude, ChatGPT, Cursor, Claude Code mà không cần skill này; skill vẫn hữu ích cho agent chỉ gọi được REST.
 
 Chi tiết endpoint: [`reference.md`](skills/slimats-agent/reference.md) · use case: [`usecases.md`](skills/slimats-agent/usecases.md).
 
