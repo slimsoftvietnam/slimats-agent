@@ -27,6 +27,31 @@ GET meta
 
 `GET meta` trả về: `pipeline_statuses`, `interview_statuses`, `email_templates`, `jobs`, `tests`, `profile_sources`, `endpoints`.
 
+### Mã trạng thái
+
+Luôn lấy mã hợp lệ từ `GET meta` (`pipeline_statuses`, `interview_statuses`). Admin có thể thêm hoặc đổi tên trạng thái, nên mỗi instance có thể khác nhau.
+
+Gặp mã không tồn tại, API **không báo lỗi** mà tự thay bằng trạng thái mặc định (thường là `new`). Điều này áp dụng khi lọc hồ sơ (`GET profiles`, `POST profiles/search`) và khi tạo hoặc `PATCH` hồ sơ, bài nộp. Ví dụ: lọc `["reviewing","shortlisted"]` trên instance đã bỏ `shortlisted` sẽ thành lọc `["reviewing","new"]`.
+
+Bộ mặc định:
+
+- Pipeline (hồ sơ, bài nộp): `new`, `reviewing`, `rejected`, `test_invited`, `test_confirmed`, `fail_test`, `interview_invited`, `interview_confirmed`, `fail_interview`, `offer_invited`, `offer_declined`, `hired`, `archived`
+- Lịch phỏng vấn: `scheduled`, `completed`, `cancelled`, `no_show`
+
+Mã cũ đã gộp vào bộ mới, không dùng nữa:
+
+| Mã cũ | Mã thay thế |
+|-------|-------------|
+| `shortlisted` | `reviewing` |
+| `interview_scheduled` | `interview_invited` |
+| `interviewed` | `interview_confirmed` |
+| `passed` | `offer_invited` |
+| `fail` | `fail_interview` |
+| `invite` | `test_invited` |
+| `passed_test` | `test_confirmed` |
+| `accept_offer` | `hired` |
+| `reject_offer` | `offer_declined` |
+
 ### Ứng viên
 
 ```text
@@ -161,7 +186,7 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
 curl -X POST \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"statuses":["reviewing","shortlisted"],"sort":"priority"}' \
+  -d '{"statuses":["reviewing","interview_invited"],"sort":"priority"}' \
   "https://your-domain.com/path/api/agent.php?path=profiles/search"
 ```
 

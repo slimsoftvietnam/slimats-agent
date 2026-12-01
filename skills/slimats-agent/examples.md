@@ -52,11 +52,11 @@ Dùng SlimATS Agent API.
 ```
 
 ```text
-Lọc 10 ứng viên tiềm năng nhất cho job #2 (sort=priority, statuses: reviewing, shortlisted).
+Lọc 10 ứng viên tiềm năng nhất cho job #2 (sort=priority, statuses: reviewing, interview_invited).
 ```
 
 ```text
-Đánh dấu profile #15 là shortlisted, ghi chú HR: "CV tốt, mời PV tuần sau".
+Chuyển profile #15 sang trạng thái reviewing (đang xem xét), ghi chú HR: "CV tốt, mời PV tuần sau".
 ```
 
 ```text
@@ -124,7 +124,7 @@ Liệt kê bài nộp của bài test #3, mới nhất trước.
 ```
 
 ```text
-Xem chi tiết submission #42 và đề xuất có nên chuyển sang shortlisted không.
+Xem chi tiết submission #42 và đề xuất có nên mời phỏng vấn không.
 ```
 
 ```text

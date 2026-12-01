@@ -85,7 +85,7 @@ Content-Type: application/json
 
 {
   "job_posting_id": 2,
-  "statuses": ["reviewing", "shortlisted", "interview_scheduled"],
+  "statuses": ["reviewing", "interview_invited"],
   "sort": "priority",
   "limit": 10
 }
@@ -93,14 +93,14 @@ Content-Type: application/json
 
 Hoặc GET:
 ```http
-GET BASE?path=profiles&job_posting_id=2&status=shortlisted&limit=10
+GET BASE?path=profiles&job_posting_id=2&status=reviewing&limit=10
 ```
 
 ---
 
 ## UC-04: Cập nhật trạng thái + ghi chú HR
 
-**User nói:** «Đánh dấu ứng viên #15 là shortlisted, ghi chú: CV tốt, mời PV»
+**User nói:** «Chuyển ứng viên #15 sang đang xem xét, ghi chú: CV tốt, mời PV»
 
 **Agent:**
 ```http
@@ -108,12 +108,12 @@ PATCH BASE?path=profiles/15
 Content-Type: application/json
 
 {
-  "status": "shortlisted",
+  "status": "reviewing",
   "hr_note": "CV tốt, mời PV"
 }
 ```
 
-Trạng thái hợp lệ lấy từ `meta` (pipeline_statuses).
+Trạng thái hợp lệ lấy từ `meta` (pipeline_statuses). Mã không tồn tại bị API thay bằng trạng thái mặc định (`new`) mà không báo lỗi, xem [reference.md](reference.md#mã-trạng-thái).
 
 ---
 
@@ -251,7 +251,7 @@ GET BASE?path=submissions/42
 PATCH BASE?path=submissions/42
 Content-Type: application/json
 
-{ "status": "shortlisted", "hr_note": "Điểm cao phần logic" }
+{ "status": "reviewing", "hr_note": "Điểm cao phần logic" }
 ```
 
 ---
@@ -317,7 +317,7 @@ POST BASE?path=operations/imap-scan
 1. `POST profiles/search` — top 5 theo priority
 2. Với mỗi profile chưa có submission: `POST profiles/{id}/test-invite`
 3. `GET submissions?test_id=X&status=new` — ai đã nộp
-4. Với người đạt: `PATCH profiles/{id}` status → shortlisted
+4. Với người đạt: `PATCH profiles/{id}` status → `reviewing` (bước 5 tạo lịch PV sẽ tự chuyển sang `interview_invited` theo quy tắc mặc định)
 5. `POST interviews` + `POST interviews/{id}/send-email`
 
 Luôn báo cáo từng bước cho user, không gửi email hàng loạt nếu user không xác nhận.
@@ -340,3 +340,4 @@ Xem đầy đủ theo từng tình huống trong [examples.md](examples.md).
 | upload attachments lỗi | Sai định dạng / vượt dung lượng | PDF,DOC,DOCX,PNG,JPG,JPEG,WEBP; max `profile_upload_max_mb` MB |
 | email lỗi | Chưa cấu hình SMTP | Cài đặt → Email |
 | imap-scan lỗi | Chưa bật IMAP / extension | Cấu hình + PHP imap |
+| Hồ sơ bị đưa về «Mới nộp» sau khi đổi trạng thái | Dùng mã trạng thái không tồn tại (vd. `shortlisted`) | Lấy mã từ `meta`, xem [bảng mã cũ](reference.md#mã-trạng-thái) |
