@@ -31,7 +31,7 @@ GET meta
 
 Luôn lấy mã hợp lệ từ `GET meta` (`pipeline_statuses`, `interview_statuses`). Admin có thể thêm hoặc đổi tên trạng thái, nên mỗi instance có thể khác nhau.
 
-Gặp mã không tồn tại, API **không báo lỗi** mà tự thay bằng trạng thái mặc định (thường là `new`). Điều này áp dụng khi lọc hồ sơ (`GET profiles`, `POST profiles/search`) và khi tạo hoặc `PATCH` hồ sơ, bài nộp. Ví dụ: lọc `["reviewing","shortlisted"]` trên instance đã bỏ `shortlisted` sẽ thành lọc `["reviewing","new"]`.
+Từ API 1.2.2, mã không tồn tại bị từ chối với HTTP **422** kèm danh sách `valid_statuses` (khi lọc hồ sơ, bài nộp và khi tạo, `PATCH` hồ sơ, bài nộp, lịch phỏng vấn). Bản cũ hơn **không báo lỗi** mà tự thay bằng trạng thái mặc định (thường là `new`): lọc `["reviewing","shortlisted"]` trên instance đã bỏ `shortlisted` sẽ thành lọc `["reviewing","new"]`. Kiểm tra phiên bản bằng `GET health`.
 
 Bộ mặc định:
 
@@ -155,6 +155,67 @@ POST interviews/{id}/send-email
 GET settings
 PATCH settings
 POST operations/imap-scan
+```
+
+## Endpoint bổ sung từ API 1.3.0
+
+Kiểm tra bằng `GET health` (`version` ≥ `1.3.0`). Danh sách đầy đủ: `GET meta` → `endpoints_v13`.
+
+Quy ước chung:
+
+- Danh sách trả `count`, `total`, `offset`, `limit`, `next_offset`. Gửi `offset=<next_offset>` để lấy trang tiếp (tối đa `limit=200`).
+- Mã lỗi: `404` không tồn tại, `405` sai method, `409` xung đột (slug trùng, còn dữ liệu liên quan), `422` dữ liệu không hợp lệ.
+- Mọi route `DELETE` nhận `dry_run=1` để xem trước những gì sẽ bị xoá. Chạy `dry_run` và hỏi user trước khi xoá thật.
+
+```text
+# Xoá (dry_run=1 để xem trước)
+DELETE jobs/{id}
+DELETE tests/{id}                       # 409 nếu còn bài nộp; force=1 để xoá luôn bài nộp
+DELETE profiles/{id}
+DELETE submissions/{id}
+DELETE profiles/{id}/attachments/{attachment_id}
+
+# File CV
+GET  profiles/{id}/attachments
+POST profiles/{id}/attachments          # JSON {filename, content_base64 | source_url (https), kind, is_primary_cv}
+GET  profiles/{id}/attachments/{attachment_id}/text?offset=0&max_chars=20000   # chữ trích từ PDF/DOCX
+
+# Email
+POST profiles/{id}/email/preview        # {template, hr_note, start_date, interview_schedule_id}; không gửi, không tạo link
+GET  profiles/{id}/email-history
+GET  email-logs?profile_id=&type=&is_sent=&since=
+
+# Hồ sơ, bài nộp
+POST profiles/bulk-status               # {ids: [...], status, hr_note?, skip_missing?, dry_run?}
+GET  test-invites?profile_id=&test_id=&state=valid|used|expired
+GET  submissions/{id}/answers           # câu hỏi + trả lời theo phần, tóm tắt hành vi làm bài
+
+# Phỏng vấn
+POST interviews/{id}/complete           # {result: pass|fail|"", result_note}
+POST interviews/{id}/cancel             # {reason}
+GET  interviews/{id}/brief-link         # POST để tạo link brief cho người phỏng vấn
+
+# Cấu hình
+GET/POST     statuses
+PATCH/DELETE statuses/{pipeline|interview}/{key}
+GET/PATCH    workflow-rules             # {rules: {"email_offer": "offer_invited", ...}}
+GET/POST     brands, interviewers
+GET/PATCH/DELETE brands/{id}, interviewers/{id}
+
+# Bài test, tin tuyển dụng
+GET  tests/{id}/export
+POST tests/import                       # {package}
+POST tests/{id}/sections/reorder        # {order: [section_id, ...]}
+POST sections/{id}/questions/reorder    # {order: [question_id, ...]}
+GET  job-templates
+POST jobs/from-template                 # {key, title?, test_id?}
+
+# Thống kê, vận hành
+GET  dashboard
+GET  audit-log
+POST operations/smtp-test               # {to}
+POST operations/imap-test
+POST operations/imap-scan               # {dry_run, since, include_seen, max_messages}
 ```
 
 ## Ví dụ curl

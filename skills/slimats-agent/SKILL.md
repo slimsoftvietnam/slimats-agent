@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## Mục tiêu
 
-Skill này hướng dẫn agent kết nối và điều khiển SlimATS qua REST API `api/agent.php` bằng Bearer key, không cần MCP.
+Skill này hướng dẫn agent kết nối và điều khiển SlimATS qua REST API `api/agent.php` bằng Bearer key, không cần MCP. Từ bản 1.3, SlimATS cũng có máy chủ MCP sẵn tại `{BASE_URL}/mcp` (xem mục MCP bên dưới).
 
 ## Khi dùng skill này
 
@@ -83,6 +83,7 @@ Upload file: `POST profiles/{id}/attachments` với `Content-Type: multipart/for
 - `submissions`, `submissions/{id}`
 - `interviews`, `interviews/{id}`
 - `operations/imap-scan`
+- Từ API 1.3: `dashboard`, `statuses`, `workflow-rules`, `brands`, `interviewers`, `profiles/bulk-status`, `profiles/{id}/attachments/{attachment_id}/text`, `profiles/{id}/email/preview`, `email-logs`, `test-invites`, `submissions/{id}/answers`, `interviews/{id}/complete|cancel|brief-link`, `tests/{id}/export`, `tests/import`, `job-templates`, `audit-log`, và `DELETE` cho tin, bài test, hồ sơ, bài nộp, file đính kèm (xem [reference.md](reference.md#endpoint-bổ-sung-từ-api-130))
 
 Đọc thêm:
 - [examples.md](examples.md) — prompt copy-paste cho user
@@ -150,6 +151,16 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
   "https://your-domain.com/path/api/agent.php?path=meta"
 ```
 
+## MCP (SlimATS ≥ 1.3)
+
+SlimATS có sẵn máy chủ MCP tại `{BASE_URL}/mcp`, đăng nhập bằng OAuth (tài khoản admin) hoặc token cá nhân tạo ở **Cài đặt → Kết nối AI (MCP)**. Nếu client hỗ trợ MCP, có thể kết nối thẳng thay vì gọi REST:
+
+- Claude Code: `claude mcp add --transport http slimats {BASE_URL}/mcp`, rồi `/mcp` để đăng nhập
+- Claude, ChatGPT: thêm custom connector với URL trên
+- Cursor: `{"mcpServers":{"slimats":{"url":"{BASE_URL}/mcp"}}}`
+
+Công cụ MCP xoá dữ liệu và gửi email cần `confirm=true` (thiếu thì chỉ trả bản xem trước). Skill này vẫn dùng REST API được với mọi phiên bản.
+
 ## Ghi chú
 
 - Không yêu cầu MCP nếu user không muốn.
@@ -157,4 +168,7 @@ curl -H "Authorization: Bearer YOUR_API_KEY" \
 - Nếu user chỉ cần “dùng bằng prompt”, đưa prompt từ [examples.md](examples.md).
 - Nếu user muốn tự động hóa nhiều bước, đề xuất thêm ví dụ `curl`, `fetch`, `Python`, hoặc workflow n8n.
 - Trước email hàng loạt hoặc đổi trạng thái hàng loạt: liệt kê đối tượng và xác nhận với user (xem UC-13).
-- Mã trạng thái: luôn lấy từ `GET meta`, không đoán. Gặp mã không tồn tại, API tự thay bằng trạng thái mặc định (thường là `new`) mà không báo lỗi. Mã cũ `shortlisted` nay là `reviewing`, `interview_scheduled` nay là `interview_invited`. Xem [reference.md](reference.md#mã-trạng-thái).
+- Trước khi gửi email (API ≥ 1.3): gọi `POST profiles/{id}/email/preview` để cho user xem nội dung; preview không gửi và không tạo link mời.
+- Trước khi xoá (API ≥ 1.3): gọi route `DELETE` với `dry_run=1`, cho user xem những gì sẽ bị xoá, chỉ xoá khi user đồng ý.
+- Danh sách dài: dùng `next_offset` để lấy hết các trang, đừng coi trang đầu là toàn bộ.
+- Mã trạng thái: luôn lấy từ `GET meta`, không đoán. Từ API 1.2.2, mã không tồn tại bị từ chối (HTTP 422, kèm `valid_statuses`); bản cũ hơn tự thay bằng trạng thái mặc định (thường là `new`) mà không báo lỗi. Mã cũ `shortlisted` nay là `reviewing`, `interview_scheduled` nay là `interview_invited`. Xem [reference.md](reference.md#mã-trạng-thái).

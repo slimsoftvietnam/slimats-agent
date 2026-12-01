@@ -113,7 +113,7 @@ Content-Type: application/json
 }
 ```
 
-Trạng thái hợp lệ lấy từ `meta` (pipeline_statuses). Mã không tồn tại bị API thay bằng trạng thái mặc định (`new`) mà không báo lỗi, xem [reference.md](reference.md#mã-trạng-thái).
+Trạng thái hợp lệ lấy từ `meta` (pipeline_statuses). Từ API 1.2.2, mã không tồn tại bị từ chối (HTTP 422, kèm `valid_statuses`); bản cũ hơn tự thay bằng `new` mà không báo lỗi. Xem [reference.md](reference.md#mã-trạng-thái).
 
 ---
 
